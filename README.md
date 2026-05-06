@@ -7,14 +7,65 @@ It is a measuring layer, not an optimizer, router, cache, or final security gate
 ## Architecture
 
 ```text
-Claude Code / Agent / Frontend
-  -> Diagnose Proxy :4010
-  -> Existing MLX / LLM Server
+Client
+  -> Diagnose-Proxy :3001
+  -> Zielsystem / LLM Backend
 ```
 
-Default proxy port: `4010`
+Default Docker proxy port: `3001`
 
 Default log file: `data/diagnostics.jsonl`
+
+## Installation With Docker
+
+1. Clone the repository:
+
+```bash
+git clone <repo-url>
+cd diagnose-llm-proxy
+```
+
+2. Create `.env`:
+
+```bash
+cp .env.example .env
+```
+
+Example:
+
+```env
+PORT=3001
+TARGET_LLM_URL=http://macstudio.local:4000
+LOG_FILE=data/diagnostics.jsonl
+ENABLE_PREVIEWS=false
+FORWARD_UNKNOWN_PATHS=true
+REQUEST_TIMEOUT_MS=600000
+MAX_BODY_SIZE_MB=20
+```
+
+3. Start the proxy:
+
+```bash
+docker compose up -d
+```
+
+4. Change the endpoint in the existing client/system to the diagnose proxy:
+
+```text
+http://<proxy-host>:3001
+```
+
+Example for Claude Code or an Anthropic-compatible client:
+
+```bash
+ANTHROPIC_BASE_URL=http://raspberrypi.local:3001
+```
+
+The proxy then forwards to `TARGET_LLM_URL`, for example:
+
+```text
+http://macstudio.local:4000
+```
 
 ## What It Measures
 
@@ -58,7 +109,7 @@ The masking function targets common secret shapes:
 - private keys
 - long random token strings
 
-## Setup
+## Local Node Setup
 
 ```bash
 cd diagnose-llm-proxy
@@ -87,7 +138,7 @@ The smoke test starts an in-process mock upstream, sends one chat request and on
 `.env.example`:
 
 ```env
-PORT=4010
+PORT=3001
 TARGET_LLM_URL=http://macstudio.local:4000
 LOG_FILE=data/diagnostics.jsonl
 ENABLE_PREVIEWS=false
@@ -101,7 +152,7 @@ MAX_BODY_SIZE_MB=20
 Use this on the Raspberry Pi running the proxy:
 
 ```env
-PORT=4010
+PORT=3001
 TARGET_LLM_URL=http://macstudio.local:4000
 LOG_FILE=data/diagnostics.jsonl
 ENABLE_PREVIEWS=false
@@ -123,7 +174,7 @@ TARGET_LLM_URL=http://macstudio.local:4000
 Point Claude Code or an Anthropic-compatible client at the proxy:
 
 ```bash
-ANTHROPIC_BASE_URL=http://raspberrypi.local:4010
+ANTHROPIC_BASE_URL=http://raspberrypi.local:3001
 ```
 
 The proxy forwards Anthropic-style `POST /messages` to:
@@ -199,7 +250,7 @@ Diagnostic routes:
 Use the summary endpoint:
 
 ```bash
-curl http://raspberrypi.local:4010/diagnostics/summary
+curl http://raspberrypi.local:3001/diagnostics/summary
 ```
 
 Look at:
@@ -215,7 +266,7 @@ Look at:
 Or open:
 
 ```text
-http://raspberrypi.local:4010/diagnostics/dashboard
+http://raspberrypi.local:3001/diagnostics/dashboard
 ```
 
 ## How To Interpret Problems
