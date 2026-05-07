@@ -1,12 +1,9 @@
 import Fastify from "fastify";
-import dotenv from "dotenv";
 import { pathToFileURL } from "node:url";
 import { buildDashboard, buildSummary } from "./diagnostics.js";
 import { ensureLogDir, logFileExists, readAllDiagnostics, readLatestDiagnostics } from "./logger.js";
 import { registerProxyRoutes } from "./proxy.js";
 import type { Config } from "./types.js";
-
-dotenv.config();
 
 function boolEnv(name: string, fallback: boolean): boolean {
   const value = process.env[name];
@@ -22,9 +19,14 @@ function intEnv(name: string, fallback: number): number {
 }
 
 export function loadConfig(): Config {
+  const targetLlmUrl = process.env.TARGET_LLM_URL;
+  if (!targetLlmUrl) {
+    throw new Error("TARGET_LLM_URL is required. Set it via environment or docker compose .env.");
+  }
+
   return {
-    port: intEnv("PORT", 4010),
-    targetLlmUrl: process.env.TARGET_LLM_URL ?? "http://macstudio.local:4000",
+    port: intEnv("PORT", 3001),
+    targetLlmUrl,
     logFile: process.env.LOG_FILE ?? "data/diagnostics.jsonl",
     enablePreviews: boolEnv("ENABLE_PREVIEWS", false),
     forwardUnknownPaths: boolEnv("FORWARD_UNKNOWN_PATHS", true),

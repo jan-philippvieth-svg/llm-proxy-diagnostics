@@ -28,14 +28,22 @@ cd diagnose-llm-proxy
 2. Create `.env`:
 
 ```bash
-cp .env.example .env
+cat > .env <<'EOF'
+PORT=3001
+TARGET_LLM_URL=http://your-llm-backend:4000
+LOG_FILE=data/diagnostics.jsonl
+ENABLE_PREVIEWS=false
+FORWARD_UNKNOWN_PATHS=true
+REQUEST_TIMEOUT_MS=600000
+MAX_BODY_SIZE_MB=20
+EOF
 ```
 
 Example:
 
 ```env
 PORT=3001
-TARGET_LLM_URL=http://macstudio.local:4000
+TARGET_LLM_URL=http://your-llm-backend:4000
 LOG_FILE=data/diagnostics.jsonl
 ENABLE_PREVIEWS=false
 FORWARD_UNKNOWN_PATHS=true
@@ -64,7 +72,7 @@ ANTHROPIC_BASE_URL=http://raspberrypi.local:3001
 The proxy then forwards to `TARGET_LLM_URL`, for example:
 
 ```text
-http://macstudio.local:4000
+http://your-llm-backend:4000
 ```
 
 ## What It Measures
@@ -114,9 +122,16 @@ The masking function targets common secret shapes:
 ```bash
 cd diagnose-llm-proxy
 npm install
-cp .env.example .env
 npm run build
+export TARGET_LLM_URL=http://your-llm-backend:4000
 npm start
+```
+
+PowerShell:
+
+```powershell
+$env:TARGET_LLM_URL="http://your-llm-backend:4000"
+npm.cmd start
 ```
 
 For development:
@@ -135,11 +150,11 @@ The smoke test starts an in-process mock upstream, sends one chat request and on
 
 ## Configuration
 
-`.env.example`:
+Required runtime environment:
 
 ```env
 PORT=3001
-TARGET_LLM_URL=http://macstudio.local:4000
+TARGET_LLM_URL=http://your-llm-backend:4000
 LOG_FILE=data/diagnostics.jsonl
 ENABLE_PREVIEWS=false
 FORWARD_UNKNOWN_PATHS=true
@@ -153,7 +168,7 @@ Use this on the Raspberry Pi running the proxy:
 
 ```env
 PORT=3001
-TARGET_LLM_URL=http://macstudio.local:4000
+TARGET_LLM_URL=http://your-mac-studio:4000
 LOG_FILE=data/diagnostics.jsonl
 ENABLE_PREVIEWS=false
 FORWARD_UNKNOWN_PATHS=true
@@ -166,7 +181,7 @@ MAX_BODY_SIZE_MB=20
 Example target URL for a server running on the Mac Studio:
 
 ```env
-TARGET_LLM_URL=http://macstudio.local:4000
+TARGET_LLM_URL=http://your-mac-studio:4000
 ```
 
 ## Claude Code Example
@@ -180,13 +195,13 @@ ANTHROPIC_BASE_URL=http://raspberrypi.local:3001
 The proxy forwards Anthropic-style `POST /messages` to:
 
 ```text
-http://macstudio.local:4000/messages
+http://your-llm-backend:4000/messages
 ```
 
 OpenAI-compatible requests such as `POST /v1/chat/completions` are forwarded to:
 
 ```text
-http://macstudio.local:4000/v1/chat/completions
+http://your-llm-backend:4000/v1/chat/completions
 ```
 
 ## Supported Routes
@@ -210,7 +225,7 @@ Diagnostic routes:
 {
   "status": "ok",
   "uptime": 12.3,
-  "targetUrl": "http://macstudio.local:4000",
+  "targetUrl": "http://your-llm-backend:4000",
   "logFileExists": true
 }
 ```

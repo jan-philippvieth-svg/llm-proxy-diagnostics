@@ -14,6 +14,17 @@ async function postJson(url: string, body: unknown) {
   return response;
 }
 
+async function waitForSummary(baseUrl: string, expectedRequests: number) {
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    const response = await fetch(`${baseUrl}/diagnostics/summary`);
+    if (!response.ok) throw new Error("summary endpoint failed");
+    const summary = (await response.json()) as { totalRequests: number; avgByMode: Record<string, { count: number }> };
+    if (summary.totalRequests >= expectedRequests) return summary;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  throw new Error(`expected at least ${expectedRequests} diagnostics`);
+}
+
 async function main() {
   const tempDir = await mkdtemp(join(tmpdir(), "diag-llm-proxy-"));
   const logFile = join(tempDir, "diagnostics.jsonl");
@@ -59,10 +70,7 @@ async function main() {
   });
   await streamed.text();
 
-  const summaryResponse = await fetch(`${baseUrl}/diagnostics/summary`);
-  if (!summaryResponse.ok) throw new Error("summary endpoint failed");
-  const summary = (await summaryResponse.json()) as { totalRequests: number; avgByMode: Record<string, { count: number }> };
-  if (summary.totalRequests < 2) throw new Error(`expected at least 2 diagnostics, got ${summary.totalRequests}`);
+  const summary = await waitForSummary(baseUrl, 2);
   if (!summary.avgByMode.chat || !summary.avgByMode.coding) throw new Error("expected chat and coding buckets");
 
   const jsonl = await readFile(logFile, "utf8");

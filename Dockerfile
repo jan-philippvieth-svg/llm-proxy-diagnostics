@@ -18,7 +18,6 @@ COPY package*.json ./
 RUN npm ci --omit=dev
 
 COPY --from=build /app/dist ./dist
-COPY .env.example ./
 RUN mkdir -p data
 
 EXPOSE 3001
