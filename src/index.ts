@@ -25,7 +25,7 @@ export function loadConfig(): Config {
   }
 
   return {
-    port: intEnv("PORT", 3001),
+    port: intEnv("PORT", 3002),
     targetLlmUrl,
     logFile: process.env.LOG_FILE ?? "data/diagnostics.jsonl",
     enablePreviews: boolEnv("ENABLE_PREVIEWS", false),

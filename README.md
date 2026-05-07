@@ -8,11 +8,11 @@ It is a measuring layer, not an optimizer, router, cache, or final security gate
 
 ```text
 Client
-  -> Diagnose-Proxy :3001
+  -> Diagnose-Proxy :3002
   -> Zielsystem / LLM Backend
 ```
 
-Default Docker proxy port: `3001`
+Default Docker proxy port: `3002`
 
 Default log file: `data/diagnostics.jsonl`
 
@@ -29,7 +29,7 @@ cd diagnose-llm-proxy
 
 ```bash
 cat > .env <<'EOF'
-PORT=3001
+PORT=3002
 TARGET_LLM_URL=http://your-llm-backend:4000
 LOG_FILE=data/diagnostics.jsonl
 ENABLE_PREVIEWS=false
@@ -42,7 +42,7 @@ EOF
 Example:
 
 ```env
-PORT=3001
+PORT=3002
 TARGET_LLM_URL=http://your-llm-backend:4000
 LOG_FILE=data/diagnostics.jsonl
 ENABLE_PREVIEWS=false
@@ -60,13 +60,13 @@ docker compose up -d
 4. Change the endpoint in the existing client/system to the diagnose proxy:
 
 ```text
-http://<proxy-host>:3001
+http://<proxy-host>:3002
 ```
 
 Example for Claude Code or an Anthropic-compatible client:
 
 ```bash
-ANTHROPIC_BASE_URL=http://raspberrypi.local:3001
+ANTHROPIC_BASE_URL=http://raspberrypi.local:3002
 ```
 
 The proxy then forwards to `TARGET_LLM_URL`, for example:
@@ -153,7 +153,7 @@ The smoke test starts an in-process mock upstream, sends one chat request and on
 Required runtime environment:
 
 ```env
-PORT=3001
+PORT=3002
 TARGET_LLM_URL=http://your-llm-backend:4000
 LOG_FILE=data/diagnostics.jsonl
 ENABLE_PREVIEWS=false
@@ -167,7 +167,7 @@ MAX_BODY_SIZE_MB=20
 Use this on the Raspberry Pi running the proxy:
 
 ```env
-PORT=3001
+PORT=3002
 TARGET_LLM_URL=http://your-mac-studio:4000
 LOG_FILE=data/diagnostics.jsonl
 ENABLE_PREVIEWS=false
@@ -189,7 +189,7 @@ TARGET_LLM_URL=http://your-mac-studio:4000
 Point Claude Code or an Anthropic-compatible client at the proxy:
 
 ```bash
-ANTHROPIC_BASE_URL=http://raspberrypi.local:3001
+ANTHROPIC_BASE_URL=http://raspberrypi.local:3002
 ```
 
 The proxy forwards Anthropic-style `POST /messages` to:
@@ -265,7 +265,7 @@ Diagnostic routes:
 Use the summary endpoint:
 
 ```bash
-curl http://raspberrypi.local:3001/diagnostics/summary
+curl http://raspberrypi.local:3002/diagnostics/summary
 ```
 
 Look at:
@@ -281,7 +281,7 @@ Look at:
 Or open:
 
 ```text
-http://raspberrypi.local:3001/diagnostics/dashboard
+http://raspberrypi.local:3002/diagnostics/dashboard
 ```
 
 ## How To Interpret Problems

@@ -20,6 +20,6 @@ RUN npm ci --omit=dev
 COPY --from=build /app/dist ./dist
 RUN mkdir -p data
 
-EXPOSE 3001
+EXPOSE 3002
 
 CMD ["npm", "start"]
