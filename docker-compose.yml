@@ -3,8 +3,6 @@ services:
     build: .
     container_name: diagnose-llm-proxy
     restart: unless-stopped
-    env_file:
-      - .env
     ports:
       - "${PORT:-3002}:${PORT:-3002}"
     volumes:
